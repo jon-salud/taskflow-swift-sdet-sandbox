@@ -1,0 +1,70 @@
+name: iOS Tests CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  r3-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run R3 static hygiene audit
+        run: bash scripts/audit-r3.sh
+
+  ios-smoke:
+    needs: r3-hygiene
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Inspect Xcode and available simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+
+      - name: Verify Release build compiles without DEBUG test hooks
+        run: |
+          xcodebuild build \
+            -project TaskFlowMobile.xcodeproj \
+            -scheme TaskFlowMobile \
+            -configuration Release \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build once for testing
+        run: |
+          SIM_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(dev["udid"] for devs in d.values() for dev in devs if dev.get("isAvailable") and "iPhone" in dev.get("name","")))')"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing \
+            -project TaskFlowMobile.xcodeproj \
+            -scheme TaskFlowMobile \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -derivedDataPath ./build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run Smoke Test Plan without rebuilding
+        run: |
+          xcodebuild test-without-building \
+            -project TaskFlowMobile.xcodeproj \
+            -scheme TaskFlowMobile \
+            -testPlan Smoke \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -derivedDataPath ./build/DerivedData \
+            -resultBundlePath ./build/Smoke.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload .xcresult artifact on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-smoke-xcresult
+          path: build/Smoke.xcresult
+          retention-days: 7
+          if-no-files-found: ignore

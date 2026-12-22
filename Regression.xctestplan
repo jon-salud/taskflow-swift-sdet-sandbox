@@ -1,0 +1,38 @@
+{
+  "configurations" : [
+    {
+      "id" : "22222222-2222-4222-8222-222222222201",
+      "name" : "Regression (en-US)",
+      "options" : {
+        "language" : "en",
+        "region" : "US"
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:TaskFlowMobile.xcodeproj",
+      "identifier" : "555555555555555555555501",
+      "name" : "TaskFlowMobile"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:TaskFlowMobile.xcodeproj",
+        "identifier" : "555555555555555555555502",
+        "name" : "TaskFlowMobileTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:TaskFlowMobile.xcodeproj",
+        "identifier" : "555555555555555555555503",
+        "name" : "TaskFlowMobileUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
