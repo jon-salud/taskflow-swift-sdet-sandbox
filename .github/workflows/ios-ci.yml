@@ -35,8 +35,7 @@ jobs:
             -project TaskFlowMobile.xcodeproj \
             -scheme TaskFlowMobile \
             -configuration Release \
-            -sdk iphonesimulator \
-            CODE_SIGNING_ALLOWED=NO
+            -sdk iphonesimulator
 
       - name: Build once for testing
         run: |
@@ -46,8 +45,7 @@ jobs:
             -project TaskFlowMobile.xcodeproj \
             -scheme TaskFlowMobile \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
-            -derivedDataPath ./build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO
+            -derivedDataPath ./build/DerivedData
 
       - name: Run Smoke Test Plan without rebuilding
         run: |
@@ -57,8 +55,7 @@ jobs:
             -testPlan Smoke \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             -derivedDataPath ./build/DerivedData \
-            -resultBundlePath ./build/Smoke.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            -resultBundlePath ./build/Smoke.xcresult
 
       - name: Upload .xcresult artifact on failure
         if: failure()
